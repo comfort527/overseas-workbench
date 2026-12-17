@@ -1,6 +1,6 @@
 # 給 Claude Code 的說明
 
-這個 repo 是「國外專案工作台」的**發布成品**（GitHub Pages 公開網站），回覆一律用繁體中文。
+這個 repo 是「外國行政平台」的**發布成品**（GitHub Pages 公開網站），回覆一律用繁體中文。
 
 - 不要在這裡直接改程式；原始碼在私人 repo `overseas-workbench-editor`，推到它的 main 後由 GitHub Actions 自動加密並推送到這裡。國外專案是獨立工具，不屬於工作系統。
 - 這裡只能放加密或已清除個資的檔案，**絕不放明文原始碼、個資、密碼或權杖**（git 會永久保留紀錄）。
