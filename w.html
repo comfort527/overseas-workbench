@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yDbbL7ShHiJIDr3f0qCy7BSXtT5TSIPYDvO1bXj70VY='; style-src 'sha256-oKe/cuVbRK3hvIVm9trltqGzDPxLEhWqVHkRWh7kcno='; img-src 'self'; connect-src https://overseas-sync.comfort527.workers.dev https://api.open-meteo.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HFeez4TByvmXY8bT26cnJv9uCLeegR9tL5PQnvseud8='; style-src 'sha256-JO/VEhylzmWfqK11UMQR8Y2Uy6luc65252YqC4H4K7I='; img-src 'self'; connect-src https://overseas-sync.comfort527.workers.dev https://api.open-meteo.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>行程天氣</title>
@@ -33,6 +33,7 @@ h1{font-size:26px;margin:0;line-height:1.3}.sub{margin:4px 0 0;color:var(--muted
 .tt{font-variant-numeric:tabular-nums}.hi{font-size:22px;color:var(--hot)}.lo{color:var(--muted);margin-left:6px}
 .meta{font-size:15px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 12px}
 .none{color:var(--muted);font-size:15px;padding:8px 0}
+.rtoc{margin:8px 0 14px}.rtoc button{padding:6px 16px;text-align:left;line-height:1.3}.rep [id^=rsec]{scroll-margin-top:10px}
 .rep h2{font-size:21px;margin:18px 0 6px}.rep h3{font-size:19px;margin:14px 0 4px}.rep h4{font-size:17px;margin:10px 0 4px}.rep p{margin:0 0 10px}
 .msg{background:var(--card);border-radius:18px;padding:24px;text-align:center}
 footer{color:var(--muted);font-size:15px;text-align:center}
@@ -51,7 +52,7 @@ const WD = '日一二三四五六', md = d => (+d.slice(5, 7)) + '/' + (+d.slice
 const addDays = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
 const daysBetween = (a, b) => Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 864e5);
 const todayIn = tz => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } };
-const ub64u = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const ub64u = t => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')), n = s.length, a = new Uint8Array(n); for (let i = 0; i < n; i++) a[i] = s.charCodeAt(i); return a; };
 /* 天氣代碼對照：跟工作台（src/index.html）同一行，建置時會比對，不一樣就停止 */
 const WMO = c => c === 0 ? ['sun', '晴'] : c === 1 ? ['sun', '大致晴朗'] : c === 2 ? ['part', '多雲時晴'] : c === 3 ? ['cloud', '陰'] : c === 45 || c === 48 ? ['cloud', '有霧']
   : c >= 51 && c <= 57 ? ['drizzle', '毛毛雨'] : c === 61 || c === 80 ? ['rain', c === 80 ? '短暫陣雨' : '小雨'] : c === 63 || c === 81 ? ['rain', c === 81 ? '陣雨' : '中雨'] : c === 65 || c === 82 || c === 66 || c === 67 ? ['rain', '大雨']
@@ -59,6 +60,11 @@ const WMO = c => c === 0 ? ['sun', '晴'] : c === 1 ? ['sun', '大致晴朗'] : 
 const HOME = /^(臺北|台北|桃園)/;
 const ICON = { sun: 'sun', part: 'partly', cloud: 'cloud', drizzle: 'drizzle', rain: 'rain', storm: 'thunder' };
 const img = k => `<img class="wxi" src="assets/weather/${ICON[k] || 'cloud'}.webp" alt="" width="56" height="56">`;
+/* 段落目錄：「#」「##」標題有兩個以上才出現，點了捲到那一段（開頭唯一的「#」是報告名稱，不列） */
+const repToc = html => { const hs = []; html = html.replace(/<h([23])>(.*?)<\/h\1>/g, (m, l, t) => { hs.push([+l, t]); return `<h${l} id="rsec${hs.length - 1}">${t}</h${l}>`; });
+  const skip = /^<h2/.test(html) && hs.filter(h => h[0] === 2).length === 1 ? 1 : 0, it = hs.map((h, i) => [i, h[1]]).slice(skip); if (it.length < 2) return html;
+  const toc = `<nav class="tabs rtoc" aria-label="段落目錄">${it.map(([i, t]) => `<button type="button" data-rtoc="rsec${i}">${t.replace(/<[^>]+>/g, '')}</button>`).join('')}</nav>`;
+  return skip ? html.replace('</h2>', '</h2>' + toc) : toc + html; };
 const mdHtml = t => { const inl = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   return t.split(/\n{2,}/).map(b => { let out = '', buf = []; const flush = () => { if (buf.length) out += `<p>${buf.map(inl).join('<br>')}</p>`; buf = []; };
     b.split('\n').forEach(l => { const h = l.match(/^(#{1,3})\s+(.*)$/); if (h){ flush(); out += `<h${h[1].length + 1}>${inl(h[2])}</h${h[1].length + 1}>`; } else if (l.trim()) buf.push(l); }); flush(); return out; }).join(''); };
@@ -78,14 +84,15 @@ function render(){ const today = todayIn(D.tz), ds = D.days || [], cities = [...
   const tabs = D.rep ? `<nav class="tabs" aria-label="分頁">${[['ov', '每日天氣'], ['rep', '氣候與服裝']].map(([k, l]) => `<button type="button" data-tab="${k}"${k === TAB ? ' aria-current="page"' : ''}>${l}</button>`).join('')}</nav>` : '';
   const head = `<header><h1>${esc(D.t || '行程')}・天氣</h1><p class="sub">本隊 ${ds.length ? md(ds[0].d) + '–' + md(ds[ds.length - 1].d) : ''}${cities.length ? '・' + cities.map(esc).join('、') : ''}</p></header>${tabs}`;
   let body;
-  if (TAB === 'rep' && D.rep) body = `<section class="card rep">${mdHtml(D.rep)}</section>`;
+  if (TAB === 'rep' && D.rep) body = `<section class="card rep">${repToc(mdHtml(D.rep))}</section>`;
   else { const al = alerts(today);
     body = `<section class="card"><h2>需要留意</h2>${al.length ? `<div class="al">${al.map(a => `<span class="${a.k}">${md(a.d)} ${esc(a.c)}・${esc(a.t)}</span>`).join('')}</div>` : '<p class="hint">今天起沒有需要特別留意的天氣。</p>'}</section>
     <section class="card"><h2>每日天氣</h2>${ds.map(y => `<div class="day${y.d === today ? ' today' : ''}"><div class="dd"><b>${md(y.d)}</b><span>週${wd(y.d)}</span>${y.d === today ? '<br><span class="vtag">今天</span>' : ''}</div>
       <div class="pts">${y.p.length ? y.p.map(p => part(y, p, today)).join('') : '<div class="none">未填城市</div>'}</div></div>`).join('')}</section>`; }
   const at = D.at ? new Intl.DateTimeFormat('zh-TW', { timeZone: D.tz || 'Asia/Taipei', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(D.at)) : '';
   $('app').innerHTML = head + body + `<footer>資料來源 Open-Meteo${D.live ? '・預報在打開時更新' : ''}${at ? `・行程更新於 ${at}（${esc(D.tzName || '')}時間）` : ''}</footer>`;
-  $('app').querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { TAB = b.dataset.tab; render(); })); }
+  $('app').querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { TAB = b.dataset.tab; render(); }));
+  $('app').querySelectorAll('[data-rtoc]').forEach(b => b.addEventListener('click', () => { const h = $(b.dataset.rtoc); if (h) h.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); })); }
 /* 打開時向 Open-Meteo 抓最新預報（今天前 7 天到後 15 天），蓋過分享時存的天氣；抓不到就用分享時的 */
 async function live(){ const today = todayIn(D.tz), lo = addDays(today, -7), hi = addDays(today, 15), need = D.days.filter(y => y.d >= lo && y.d <= hi); if (!need.length) return;
   const geos = new Map(); need.forEach(y => y.p.forEach(p => { if (p.ll) geos.set(p.ll.join(), p.ll); })); let n = 0;
