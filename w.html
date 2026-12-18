@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RayJMGQSWX2oa3MUn1nHBvwgxN7PKbyZ7ZPYyH0cMZs='; style-src 'sha256-oKe/cuVbRK3hvIVm9trltqGzDPxLEhWqVHkRWh7kcno='; img-src 'self'; connect-src https://overseas-sync.comfort527.workers.dev https://api.open-meteo.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yDbbL7ShHiJIDr3f0qCy7BSXtT5TSIPYDvO1bXj70VY='; style-src 'sha256-oKe/cuVbRK3hvIVm9trltqGzDPxLEhWqVHkRWh7kcno='; img-src 'self'; connect-src https://overseas-sync.comfort527.workers.dev https://api.open-meteo.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>行程天氣</title>
@@ -96,7 +96,10 @@ async function live(){ const today = todayIn(D.tz), lo = addDays(today, -7), hi 
       p.w = [ic, Math.round(at('temperature_2m_max', i)), Math.round(at('temperature_2m_min', i)), Math.round((at('precipitation_sum', i) || 0) * 10) / 10, tx, t < today ? 'past' : 'fc'];
       p.x = [nn(at('wind_speed_10m_max', i)), nn(at('wind_gusts_10m_max', i)), tt(at('sunrise', i)), tt(at('sunset', i))]; n++; }); }); }); } catch (e) {} }
   if (n){ D.live = true; render(); } }
-async function main(){ const m = location.hash.slice(1).match(/^([A-Za-z0-9_-]{22,64})\.([A-Za-z0-9_-]{43})$/);
+const b64u = a => btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const sha = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+async function main(){ const h = location.hash.slice(1); let m = h.match(/^([A-Za-z0-9_-]{22,64})\.([A-Za-z0-9_-]{43})$/);
+  if (!m && /^[A-Za-z0-9_-]{16}$/.test(h)) m = [h, b64u((await sha('wsid:' + h)).slice(0, 18)), b64u(await sha('wskey:' + h))];   /* 短網址：代碼算出查詢代碼與鑰匙（跟 index.html 的 wsDerive 一樣） */
   if (!m || !SYNC) return msg('連結不完整，請向提供連結的人再要一次。');
   let r; try { r = await fetch(SYNC + '/pub/' + m[1], { cache: 'no-store' }); } catch (e) { return msg('連不到伺服器，請確認網路後重新整理。'); }
   if (r.status === 404) return msg('這個連結已關閉或已重新產生，請向提供連結的人要新的連結。');
