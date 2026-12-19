@@ -1,0 +1,16 @@
+{
+  "id": "/overseas-workbench/",
+  "name": "外國行政平台",
+  "short_name": "外國行政",
+  "description": "國外專案的地點、天氣、帳本、工作日誌與攜行",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f3ee",
+  "theme_color": "#f6f3ee",
+  "icons": [
+    { "src": "assets/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
