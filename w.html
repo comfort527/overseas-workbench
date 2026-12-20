@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HFeez4TByvmXY8bT26cnJv9uCLeegR9tL5PQnvseud8='; style-src 'sha256-JO/VEhylzmWfqK11UMQR8Y2Uy6luc65252YqC4H4K7I='; img-src 'self'; connect-src https://overseas-sync.comfort527.workers.dev https://api.open-meteo.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WwPy13VpaaZglKkkZ4t+am6vbjYfqY5u39QbriaHhJI='; style-src 'sha256-pxaxnMR5c5rGIjO8VmAGmEJrDjfJr1PXDxzmSLBDDB4='; img-src 'self'; connect-src https://overseas-sync.comfort527.workers.dev https://api.open-meteo.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>行程天氣</title>
@@ -11,26 +11,27 @@
 <style>
 /* 公開天氣頁（w.html）：只顯示工程人員分享的本隊天氣與氣候服裝報告。資料用連結 # 後面的鑰匙解密，伺服器只存亂碼。
    這一頁是公開的：不放工作台的程式與任何資料；CSP 由 tools/build_public.py 依這段 style 與 script 的雜湊產生 */
-:root{--ink:#1d2340;--muted:#4c5285;--line:#d9def0;--card:rgba(255,255,255,.86);--accent:#d0485b;--hot:#c2410c;--rain:#2563eb;color-scheme:light}
+/* 配色跟工作台天氣頁一樣（index.html 的 --ink、--hot、--cold、--today、--btn-pri、城市色 --p0～--p3…）：使用者要求分享出去的頁面跟工作台看起來一致 */
+:root{--ink:#1c1f4a;--muted:#4c5285;--line:#d5dcf5;--card:rgba(255,255,255,.78);--hot:#d23a1e;--cold:#135dc4;--bad:#bd1f1f;--today:#ffc21a;--past:#ebf0fd;--clim:color-mix(in srgb,#ffe6d9 70%,#fff);--btn-line:#f3e6da;--btn-pri:linear-gradient(135deg,#c8441e 0%,#c2335f 100%);--p0:#62608a;--p1:#135dc4;--p2:#0a7451;--p3:#c4165a;color-scheme:light}
 *{box-sizing:border-box}
 html{min-height:100%;background:radial-gradient(120% 60% at 12% 100%,rgba(255,196,160,.55),transparent 60%),radial-gradient(90% 50% at 100% 0%,rgba(170,205,255,.6),transparent 60%),linear-gradient(180deg,#d6e7ff 0%,#e9f1ff 32%,#f5f2ff 62%,#ffefe6 100%)}
 body{margin:0;font:17px/1.6 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink)}
 main{max-width:880px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:14px}
 h1{font-size:26px;margin:0;line-height:1.3}.sub{margin:4px 0 0;color:var(--muted);font-size:15px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
-.tabs button[aria-current="page"]{background:linear-gradient(135deg,#ff7a59,#e0457b);border-color:transparent;color:#fff}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--btn-line);background:#fff;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.tabs button[aria-current="page"]{background:var(--btn-pri);border-color:transparent;color:#fff;font-weight:500;box-shadow:0 4px 12px rgba(200,68,30,.28)}
 .card{background:var(--card);border:1px solid rgba(255,255,255,.9);border-radius:18px;padding:16px;box-shadow:0 1px 2px rgba(40,70,160,.06),0 8px 26px rgba(40,70,160,.1)}
 .card h2{font-size:19px;margin:0 0 8px}.hint{color:var(--muted);font-size:15px;margin:0}
-.al{display:flex;flex-wrap:wrap;gap:8px}.al span{border-radius:999px;padding:6px 12px;font-size:15px;background:#fff;border:1px solid var(--line)}.al .hot{color:var(--hot)}.al .rain{color:var(--rain)}
+.al{display:flex;flex-wrap:wrap;gap:8px}.al span{border-radius:999px;padding:6px 12px;font-size:15px;background:#fff;border:1px solid var(--line)}.al .hot{color:var(--hot)}.al .rain{color:var(--cold)}
 .day{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line)}.day:first-of-type{border-top:0}
-.day.today{background:rgba(255,255,255,.55);border-radius:12px;padding:12px 8px}
-.dd b{display:block;font-size:19px}.dd span{color:var(--muted);font-size:15px}.vtag{display:inline-block;margin-top:4px;font-size:15px;border-radius:999px;padding:0 8px;background:#fff;border:1px solid var(--line)}
+.dd{align-self:start;background:rgba(255,255,255,.78);border-radius:12px;padding:6px 8px;box-shadow:0 1px 2px rgba(40,70,160,.06);line-height:1.35}.day.today .dd{background:linear-gradient(135deg,#fff1c2,#ffe3a6)}
+.dd b{display:block;font-size:19px}.dd span{color:var(--muted);font-size:15px}.dd .we{color:var(--bad)}.dd .vtag{display:inline-block;margin-top:4px;font-size:15px;border-radius:999px;padding:0 8px;background:var(--today);color:var(--ink);font-weight:700}
 .pts{display:flex;flex-direction:column;gap:8px}
 .pt{display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px}
-.pt.clim{background:#f6f4ff}.pt.past{background:#f3f5f9}
+.pt.clim{background:var(--clim)}.pt.past{background:var(--past)}
 .wxi{width:56px;height:56px;grid-row:span 3}
-.city{font-weight:600}.tag{font-size:15px;color:var(--muted)}.est{font-size:15px;color:var(--hot)}
-.tt{font-variant-numeric:tabular-nums}.hi{font-size:22px;color:var(--hot)}.lo{color:var(--muted);margin-left:6px}
+.city{display:inline-block;font-weight:700;font-size:15px;color:#fff;background:var(--p0);border-radius:999px;padding:1px 10px;line-height:1.5}.city.c1{background:var(--p1)}.city.c2{background:var(--p2)}.city.c3{background:var(--p3)}.tag{font-size:15px;color:var(--muted)}.est{display:inline-block;font-size:15px;font-weight:600;color:var(--muted);border:1px dashed var(--muted);border-radius:8px;padding:0 6px}
+.tt{font-variant-numeric:tabular-nums}.hi{font-size:22px;color:var(--hot)}.lo{color:var(--cold);margin-left:6px}
 .meta{font-size:15px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 12px}
 .none{color:var(--muted);font-size:15px;padding:8px 0}
 .rtoc{margin:8px 0 14px}.rtoc button{padding:6px 16px;text-align:left;line-height:1.3}.rep [id^=rsec]{scroll-margin-top:10px}
@@ -74,8 +75,10 @@ let D = null, TAB = 'ov';
 const alerts = (today) => D.days.filter(y => y.d >= today).flatMap(y => { const p = y.p[y.m == null ? y.p.length - 1 : y.m], w = p && p.w, a = []; if (!w) return a;
   if (w[1] >= 35) a.push({ d: y.d, c: p.c, t: `高溫 ${w[1]}°C`, k: 'hot' }); if (w[5] === 'clim' ? w[0] === 'rain' : w[3] >= 5) a.push({ d: y.d, c: p.c, t: w[5] === 'clim' ? w[4] : `雨量 ${w[3]} 毫米`, k: 'rain' }); if (w[0] === 'storm') a.push({ d: y.d, c: p.c, t: '雷雨', k: 'rain' }); return a; });
 const conf = (today, d) => { const n = daysBetween(today, d); return n <= 3 ? '可信度高' : n <= 7 ? '可信度中' : '可信度低'; };
+/* 城市顏色跟工作台一樣：快照的 k（工作台 CITY_P 的 --p1～--p3；0＝臺北等出發地）；舊快照沒有 k 就照本隊城市出現順序排 */
+const colOf = p => { if (p.k != null) return +p.k || 0; if (HOME.test(p.c)) return 0; const cs = [...new Set(D.days.flatMap(y => y.p.map(q => q.c)))].filter(c => c && !HOME.test(c)); return [1, 3, 2][cs.indexOf(p.c) % 3] || 0; };
 function part(y, p, today){ const w = p.w, x = p.x;
-  const est = y.est && !HOME.test(p.c), head = `<div>${est && !p.tag ? '' : `<span class="city">${esc(p.tag || p.c)}</span> `}${est ? `<span class="est">未填城市・暫以${esc(p.c)}估</span>` : ''}</div>`;
+  const est = y.est && !HOME.test(p.c), head = `<div>${est && !p.tag ? '' : `<span class="city c${colOf(p)}">${esc(p.tag || p.c)}</span> `}${est ? `<span class="est">未填城市・暫以${esc(p.c)}估</span>` : ''}</div>`;
   if (!w) return `<div class="pt">${head}<span class="hint">尚無天氣資料</span></div>`;
   const src = w[5] === 'clim' ? '歷年同期平均' : y.d < today ? '實際' : '預報・' + conf(today, y.d);
   const meta = [`${esc(w[4])}・${w[3] ? w[3] + ' 毫米' : '無雨'}`, x && (x[2] || x[3]) ? `日出 ${esc(x[2] || '—')}・日落 ${esc(x[3] || '—')}` : '', x && x[0] != null ? `風 ${x[0]}${x[1] != null ? '／陣風 ' + x[1] : ''} km/h` : '', src].filter(Boolean);
@@ -87,7 +90,7 @@ function render(){ const today = todayIn(D.tz), ds = D.days || [], cities = [...
   if (TAB === 'rep' && D.rep) body = `<section class="card rep">${repToc(mdHtml(D.rep))}</section>`;
   else { const al = alerts(today);
     body = `<section class="card"><h2>需要留意</h2>${al.length ? `<div class="al">${al.map(a => `<span class="${a.k}">${md(a.d)} ${esc(a.c)}・${esc(a.t)}</span>`).join('')}</div>` : '<p class="hint">今天起沒有需要特別留意的天氣。</p>'}</section>
-    <section class="card"><h2>每日天氣</h2>${ds.map(y => `<div class="day${y.d === today ? ' today' : ''}"><div class="dd"><b>${md(y.d)}</b><span>週${wd(y.d)}</span>${y.d === today ? '<br><span class="vtag">今天</span>' : ''}</div>
+    <section class="card"><h2>每日天氣</h2>${ds.map(y => `<div class="day${y.d === today ? ' today' : ''}"><div class="dd"><b>${md(y.d)}</b><span class="${/[日六]/.test(wd(y.d)) ? 'we' : ''}">週${wd(y.d)}</span>${y.d === today ? '<br><span class="vtag">今天</span>' : ''}</div>
       <div class="pts">${y.p.length ? y.p.map(p => part(y, p, today)).join('') : '<div class="none">未填城市</div>'}</div></div>`).join('')}</section>`; }
   const at = D.at ? new Intl.DateTimeFormat('zh-TW', { timeZone: D.tz || 'Asia/Taipei', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(D.at)) : '';
   $('app').innerHTML = head + body + `<footer>資料來源 Open-Meteo${D.live ? '・預報在打開時更新' : ''}${at ? `・行程更新於 ${at}（${esc(D.tzName || '')}時間）` : ''}</footer>`;
